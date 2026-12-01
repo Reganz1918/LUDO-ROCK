@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Game Hub – Ludo &amp; Rock Paper Scissors</title>
+<style>
+:root{--bg:#f6f4ef;--fg:#1d1d1f;--mut:#6b6b73;--card:#fff;--line:#d9d5cb;--acc:#3b5bdb;--r:#e03131;--g:#2f9e44;--y:#f2b705;--b:#1c7ed6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--fg:#f1f1f3;--mut:#a0a3ad;--card:#23252b;--line:#3a3d46;--acc:#748ffc;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161a;--fg:#f1f1f3;--mut:#a0a3ad;--card:#23252b;--line:#3a3d46;--acc:#748ffc;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:10px 16px;gap:8px}
+header b{font-size:1.05rem}
+nav{display:flex;gap:4px}
+nav a{padding:6px 12px;border-radius:999px;text-decoration:none;color:var(--fg);font-size:.9rem}
+nav a.on{background:var(--acc);color:#fff}
+main{max-width:720px;margin:0 auto;padding:16px}
+section{display:none}section.on{display:block}
+h1{margin:.4em 0 .2em;font-size:1.8rem}h2{margin:.2em 0 .6em}
+p{color:var(--mut)}
+.cards{display:grid;gap:12px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;text-decoration:none;color:var(--fg);display:block}
+.card .big{font-size:2.4rem}.card h3{margin:.3em 0 .1em}.card p{margin:0}
+button,select{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+.pri{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:10px 0}
+/* Ludo */
+.board{position:relative;width:100%;max-width:520px;aspect-ratio:1;margin:8px auto;display:grid;grid-template-columns:repeat(15,1fr);border:2px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.c{border:.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:clamp(7px,2.4vw,13px);color:var(--mut)}
+.t{background:#fff;color:#999}.bi{background:var(--card)}.ce{border:0}
+.r{background:var(--r)}.g{background:var(--g)}.y{background:var(--y)}.b{background:var(--b)}
+.mid{position:absolute;left:40%;top:40%;width:20%;height:20%;background:conic-gradient(var(--g) 0 25%,var(--y) 0 50%,var(--b) 0 75%,var(--r) 0);clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.tk{position:absolute;width:5.6%;aspect-ratio:1;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 4px #0006;transform:translate(-50%,-50%);transition:left .35s,top .35s;z-index:2}
+.tk.mv{cursor:pointer;animation:p 0.8s infinite;z-index:3}
+@keyframes p{50%{box-shadow:0 0 0 5px #fff,0 0 0 8px var(--acc)}}
+.dice{font-size:3.4rem;line-height:1;min-width:64px;text-align:center}
+#turn{font-weight:700;text-align:center;font-size:1.1rem}
+#msg{text-align:center;min-height:1.5em;margin:4px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;color:var(--mut)}
+.chip i{width:12px;height:12px;border-radius:50%;display:inline-block}
+/* RPS */
+.score{display:flex;justify-content:center;gap:12px;margin:12px 0}
+.score div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 18px;text-align:center;min-width:84px}
+.score b{display:block;font-size:1.8rem}
+.arena{display:flex;justify-content:center;align-items:center;gap:20px;font-size:4rem;margin:10px 0;min-height:90px}
+.arena span{animation:pop .3s}@keyframes pop{from{transform:scale(.4);opacity:0}}
+.pick{display:flex;justify-content:center;gap:10px}
+.pick button{font-size:2.4rem;padding:12px 20px}
+.hist span{display:inline-block;width:26px;height:26px;line-height:26px;border-radius:50%;text-align:center;color:#fff;font-size:.8rem;margin:2px}
+footer{text-align:center;color:var(--mut);font-size:.8rem;padding:24px 0}
+</style>
+</head>
+<body>
+<header>
+<b>🎮 Game Hub</b>
+<nav><a href="#home" data-r="home">Home</a><a href="#ludo" data-r="ludo">Ludo</a><a href="#rps" data-r="rps">RPS</a></nav>
+</header>
+<main>
+
+<section id="home">
+<h1>Play two classics</h1>
+<p>Free, no sign-up. Works on phone and computer. Pick a game to begin.</p>
+<div class="cards">
+<a class="card" href="#ludo"><div class="big">🎲</div><h3>Ludo</h3><p>Race your four tokens home. Play against the computer or with friends on one device.</p></a>
+<a class="card" href="#rps"><div class="big">✊✋✌️</div><h3>Rock Paper Scissors</h3><p>Beat the computer in a single round or a best-of series.</p></a>
+</div>
+</section>
+
+<section id="ludo">
+<h2>Ludo</h2>
+<div class="row">
+<label>Human players <select id="hum"><option value="1">1 (vs 3 CPU)</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
+<button id="newg">New game</button>
+</div>
+<div id="turn"></div>
+<div class="board" id="board"><div class="mid"></div></div>
+<div class="row"><div class="dice" id="dice">🎲</div><button class="pri" id="roll">Roll dice</button></div>
+<div id="msg"></div>
+<div class="row" id="stat"></div>
+<p style="text-align:center;font-size:.85rem">Roll a 6 to leave home. A 6, a capture or reaching the centre gives another turn. Landing on a plain cell with an opponent sends them home; ★ and coloured start cells are safe. You need the exact number to finish.</p>
+</section>
+
+<section id="rps">
+<h2>Rock Paper Scissors</h2>
+<div class="row"><label>Match <select id="bo"><option value="0">Endless</option><option value="3">Best of 3</option><option value="5" selected>Best of 5</option><option value="7">Best of 7</option></select></label><button id="rst">Reset</button></div>
+<div class="score"><div>You<b id="sw">0</b></div><div>Draws<b id="sd">0</b></div><div>CPU<b id="sl">0</b></div></div>
+<div class="arena" id="arena"><span>❔</span><small style="font-size:1rem;color:var(--mut)">vs</small><span>❔</span></div>
+<div id="res" style="text-align:center;font-weight:700;font-size:1.2rem;min-height:1.6em">Choose your move</div>
+<div class="pick" id="pick"></div>
+<div class="row hist" id="hist"></div>
+</section>
+
+</main>
+<footer>Made with ❤ — enjoy the games.</footer>
+
+<script>
+const $=s=>document.querySelector(s);
+/* ---------- routing ---------- */
+function route(){const h=(location.hash||'#home').slice(1);const k=['home','ludo','rps'].includes(h)?h:'home';
+document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===k));
+document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===k));scrollTo(0,0)}
+addEventListener('hashchange',route);route();
+
+/* ---------- LUDO ---------- */
+const TRACK=[],add=(r,c)=>TRACK.push([r,c]);
+for(let c=1;c<=5;c++)add(6,c);for(let r=5;r>=0;r--)add(r,6);add(0,7);add(0,8);
+for(let r=1;r<=5;r++)add(r,8);for(let c=9;c<=14;c++)add(6,c);add(7,14);add(8,14);
+for(let c=13;c>=9;c--)add(8,c);for(let r=9;r<=14;r++)add(r,8);add(14,7);add(14,6);
+for(let r=13;r>=9;r--)add(r,6);for(let c=5;c>=0;c--)add(8,c);add(7,0);add(6,0);
+const HOME=[[1,2,3,4,5].map(c=>[7,c]),[1,2,3,4,5].map(r=>[r,7]),[13,12,11,10,9].map(c=>[7,c]),[13,12,11,10,9].map(r=>[r,7])];
+const SAFE=new Set([0,13,26,39,8,21,34,47]),COL=['r','g','y','b'],NAME=['Red','Green','Yellow','Blue'],HEX=['#e03131','#2f9e44','#f2b705','#1c7ed6'],FACE='⚀⚁⚂⚃⚄⚅';
+const bd=$('#board'),tmap={},hmap={};
+TRACK.forEach((t,i)=>tmap[t]=i);HOME.forEach((h,p)=>h.forEach(t=>hmap[t]=p));
+for(let r=0;r<15;r++)for(let c=0;c<15;c++){
+ const d=document.createElement('div');d.className='c';
+ const q=r<6&&c<6?0:r<6&&c>8?1:r>8&&c>8?2:r>8&&c<6?3:-1;
+ if(q>=0)d.classList.add(r%9>0&&r%9<5&&c%9>0&&c%9<5?'bi':COL[q]);
+ else if(r>5&&r<9&&c>5&&c<9)d.classList.add('ce');
+ else if(hmap[[r,c]]!==undefined)d.classList.add(COL[hmap[[r,c]]]);
+ else{const i=tmap[[r,c]];d.classList.add('t');if(i%13==0)d.classList.add(COL[i/13]);else if(SAFE.has(i))d.textContent='★'}
+ bd.append(d)}
+const TK=[];
+for(let p=0;p<4;p++)for(let i=0;i<4;i++){const e=document.createElement('div');e.className='tk '+COL[p];e.onclick=()=>pick(p,i);bd.append(e);TK.push(e)}
+
+let G,gid=0,busy=false;
+const later=(f,ms)=>{const g=gid;setTimeout(()=>{if(g===gid)f()},ms)};
+function newGame(){gid++;busy=false;const h=+$('#hum').value;
+ G={t:[0,1,2,3].map(()=>[-1,-1,-1,-1]),turn:0,d:0,phase:'roll',over:false,human:[0,1,2,3].map(p=>p<h)};
+ $('#dice').textContent='🎲';msg('Game on! '+NAME[0]+' starts.');render();cpuTurn()}
+function msg(s){$('#msg').textContent=s}
+function pos(p,s,i){const B=[[0,0],[0,9],[9,9],[9,0]][p];
+ if(s<0)return[B[1]+2+(i%2)*2,B[0]+2+(i>>1)*2];
+ if(s<=50){const t=TRACK[(13*p+s)%52];return[t[1]+.5,t[0]+.5]}
+ if(s<=55){const t=HOME[p][s-51];return[t[1]+.5,t[0]+.5]}
+ return[[6.7,7.5],[7.5,6.7],[8.3,7.5],[7.5,8.3]][p]}
+function movable(){const a=G.t[G.turn],o=[];a.forEach((s,i)=>{if(s<0?G.d==6:s+G.d<=56)o.push(i)});return o}
+function render(){
+ const pts=[],cnt={};
+ G.t.forEach((a,p)=>a.forEach((s,i)=>{const q=pos(p,s,i);pts.push(q);if(s>=0){(cnt[q]=cnt[q]||[]).push(p*4+i)}}));
+ const mv=G.phase==='move'&&G.human[G.turn]?movable():[];
+ TK.forEach((e,n)=>{const p=n>>2,i=n&3,s=G.t[p][i];let[x,y]=pts[n];
+  if(s>=0){const g=cnt[pts[n]];x+=(g.indexOf(n)-(g.length-1)/2)*.28}
+  e.style.left=x/15*100+'%';e.style.top=y/15*100+'%';
+  e.classList.toggle('mv',p===G.turn&&mv.includes(i))});
+ const t=$('#turn');t.textContent=G.over?'🏆 '+NAME[G.turn]+' wins!':NAME[G.turn]+(G.human[G.turn]?'’s turn':' (CPU) is playing');t.style.color=HEX[G.turn];
+ $('#roll').disabled=G.over||G.phase!=='roll'||!G.human[G.turn]||busy;
+ $('#stat').innerHTML=G.t.map((a,p)=>`<span class="chip"><i style="background:${HEX[p]}"></i>${NAME[p]}: ${a.filter(s=>s==56).length}/4</span>`).join('')}
+function roll(){if(G.over||G.phase!=='roll'||busy)return;busy=true;render();
+ const d=1+Math.random()*6|0;let n=0;const g=gid;
+ const iv=setInterval(()=>{if(g!==gid){clearInterval(iv);return}
+  $('#dice').textContent=FACE[Math.random()*6|0];
+  if(++n>7){clearInterval(iv);busy=false;G.d=d;$('#dice').textContent=FACE[d-1];afterRoll()}},60)}
+function afterRoll(){const mv=movable(),cpu=!G.human[G.turn];
+ if(!mv.length){msg(NAME[G.turn]+' rolled '+G.d+' — no move.');render();later(next,1000);return}
+ G.phase='move';render();
+ if(cpu)later(()=>move(cpuPick(mv)),700);
+ else if(mv.length==1){msg('Moving…');later(()=>move(mv[0]),500)}
+ else msg('You rolled '+G.d+'. Tap a glowing token.')}
+function captures(p,ns){if(ns>50)return false;const idx=(13*p+ns)%52;if(SAFE.has(idx))return false;
+ return G.t.some((a,q)=>q!=p&&a.some(s=>s>=0&&s<=50&&(13*q+s)%52==idx))}
+function cpuPick(mv){const a=G.t[G.turn];let best=mv[0],bs=-1;
+ mv.forEach(i=>{const s=a[i],ns=s<0?0:s+G.d;
+  const sc=(captures(G.turn,ns)?100:0)+(ns==56?90:0)+(s<0?50:0)+(ns>50&&s<=50?30:0)+(SAFE.has((13*G.turn+ns)%52)&&ns<=50?10:0)+s*.1+Math.random();
+  if(sc>bs){bs=sc;best=i}});return best}
+function pick(p,i){if(G.over||G.phase!=='move'||p!==G.turn||!G.human[p]||busy)return;if(movable().includes(i))move(i)}
+function move(i){const p=G.turn,s=G.t[p][i],ns=s<0?0:s+G.d;let cap=false;
+ if(ns<=50&&!SAFE.has((13*p+ns)%52)){const idx=(13*p+ns)%52;
+  G.t.forEach((a,q)=>{if(q!=p)a.forEach((s2,j)=>{if(s2>=0&&s2<=50&&(13*q+s2)%52==idx){a[j]=-1;cap=true}})})}
+ G.t[p][i]=ns;
+ if(G.t[p].every(x=>x==56)){G.over=true;msg('🎉 '+NAME[p]+' got all tokens home!');render();return}
+ const extra=G.d==6||cap||ns==56;G.phase='roll';
+ if(extra){msg(NAME[p]+(cap?' captured a token! ':' ')+'Roll again.');render();cpuTurn()}
+ else{render();later(next,500)}}
+function next(){G.turn=(G.turn+1)%4;G.phase='roll';msg('');render();cpuTurn()}
+function cpuTurn(){if(!G.over&&!G.human[G.turn])later(roll,800)}
+$('#roll').onclick=roll;$('#newg').onclick=newGame;$('#hum').onchange=newGame;
+newGame();
+
+/* ---------- Rock Paper Scissors ---------- */
+const E={rock:'✊',paper:'✋',scissors:'✌️'},K=Object.keys(E);
+let S;
+K.forEach(k=>{const b=document.createElement('button');b.textContent=E[k];b.setAttribute('aria-label',k);b.onclick=()=>play(k);$('#pick').append(b)});
+function reset(){S={w:0,l:0,d:0,h:[],over:false};$('#arena').innerHTML='<span>❔</span><small style="font-size:1rem;color:var(--mut)">vs</small><span>❔</span>';$('#res').textContent='Choose your move';upd()}
+function upd(){$('#sw').textContent=S.w;$('#sd').textContent=S.d;$('#sl').textContent=S.l;
+ $('#hist').innerHTML=S.h.map(r=>`<span style="background:${r=='w'?'#2f9e44':r=='l'?'#e03131':'#868e96'}">${r.toUpperCase()}</span>`).join('');
+ document.querySelectorAll('#pick button').forEach(b=>b.disabled=S.over)}
+function play(u){if(S.over)return;const c=K[Math.random()*3|0];
+ const win=(u=='rock'&&c=='scissors')||(u=='paper'&&c=='rock')||(u=='scissors'&&c=='paper');
+ const r=u==c?'d':win?'w':'l';S[r]++;S.h.unshift(r);S.h=S.h.slice(0,10);
+ $('#arena').innerHTML=`<span>${E[u]}</span><small style="font-size:1rem;color:var(--mut)">vs</small><span style="transform:scaleX(-1)">${E[c]}</span>`;
+ let t=r=='d'?'It’s a draw!':r=='w'?'You win this round!':'CPU wins this round.';
+ const bo=+$('#bo').value,need=Math.ceil(bo/2);
+ if(bo&&(S.w==need||S.l==need)){S.over=true;t=(S.w==need?'🏆 You won the match!':'💻 CPU won the match.')+' Press Reset to play again.'}
+ $('#res').textContentF=t;upd()}
+$('#rst').onclick=reset;$('#bo').onchange=reset;reset();
+</script>
+</body>
+</html>
